@@ -263,6 +263,17 @@ class ConnectionTcpWebSocket(ObfuscatedConnection):
         proxy=None,
         local_addr=None,
     ):
+        # WSS is the transport itself, not an HTTP/SOCKS proxy. Fail fast
+        # rather than silently ignoring Telethon's TCP proxy/bind options.
+        if proxy is not None:
+            raise ValueError(
+                "Telethon's proxy option is not used by the direct WSS transport"
+            )
+        if local_addr is not None:
+            raise ValueError(
+                "Telethon's local_addr option is not supported by the WSS transport"
+            )
+
         # The WSS gateway chooses the actual Telegram DC. Keep the standard
         # Telethon constructor contract, but do not use its TCP endpoint.
         super().__init__(
