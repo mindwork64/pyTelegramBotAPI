@@ -93,8 +93,11 @@ Gateway routing follows the public `tg-ws-proxy` behavior:
 - special DC 203: use the DC 2 WebSocket gateway.
 
 TLS certificate verification is enabled by default. The class accepts
-Telethon's standard connection constructor arguments; connection timeout
-defaults to 15 seconds.
+Telethon's standard connection constructor contract; connection timeout
+defaults to 15 seconds. The Telethon TCP `proxy` and `local_addr` options
+are rejected rather than silently ignored. This first version connects
+directly to the Telegram WSS domains; it does not yet include Cloudflare
+Worker/fronting fallback routes from the full tg-ws-proxy server.
 
 ## Validation
 
