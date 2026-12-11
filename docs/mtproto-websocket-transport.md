@@ -99,6 +99,12 @@ are rejected rather than silently ignored. This first version connects
 directly to the Telegram WSS domains; it does not yet include Cloudflare
 Worker/fronting fallback routes from the full tg-ws-proxy server.
 
+This is the **upstream WSS client side**, not an embedded copy of the
+local MTProxy listener. It therefore does not accept or require the local
+proxy's MTProxy secret. It sends the relay-side obfuscated2 header directly
+inside the first binary WebSocket frame; bot identity is established later
+with Telegram's Bot Token authorization over MTProto.
+
 ## Validation
 
 The unit tests are offline and cover:
