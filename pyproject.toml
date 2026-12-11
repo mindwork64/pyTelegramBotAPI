@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pyTelegramBotAPI"
 version = "4.38.0"
-description = "Python Telegram bot API."
+description = "Python Telegram bot api."
 authors = [{name = "eternnoir", email = "eternnoir@gmail.com"}]
 license = {text = "GPL2"}
 readme = "README.md"
@@ -40,7 +40,7 @@ uvicorn = ["uvicorn"]
 psutil = ["psutil"]
 coloredlogs = ["coloredlogs"]
 watchdog = ["watchdog"]
-
+mtproto = ["Telethon>=1.38,<2"]
 
 [tool.hatch.build.targets.wheel]
-include = ["telebot/*"]
+include = ["telebot/**"]
