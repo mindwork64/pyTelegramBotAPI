@@ -52,6 +52,38 @@ class TestWSSHandshake(unittest.TestCase):
                     decoded_dc = struct.unpack_from("<h", decoded, 60)[0]
                     self.assertEqual(decoded_dc, dc_id)
 
+    def test_aes_ctr_stream_offsets_match_relay_protocol(self):
+        header, outbound_encryptor, inbound_decryptor = (
+            WebSocketObfuscatedIO.create_header(2, AbridgedPacketCodec)
+        )
+
+        outbound_plain = b"outbound MTProto packet"
+        outbound_cipher = outbound_encryptor.encrypt(outbound_plain)
+
+        # The gateway's outbound decryptor advances over the 64-byte header
+        # before consuming client packets.
+        gateway_outbound_decryptor = AESModeCTR(
+            header[8:40], header[40:56]
+        )
+        gateway_outbound_decryptor.decrypt(b"\\x00" * 64)
+        self.assertEqual(
+            gateway_outbound_decryptor.decrypt(outbound_cipher),
+            outbound_plain,
+        )
+
+        # The reverse-direction stream starts at offset zero: the gateway
+        # does not send a second 64-byte obfuscation header.
+        reverse_material = bytes(header[55:7:-1])
+        gateway_inbound_encryptor = AESModeCTR(
+            reverse_material[:32], reverse_material[32:48]
+        )
+        inbound_plain = b"inbound MTProto response"
+        inbound_cipher = gateway_inbound_encryptor.encrypt(inbound_plain)
+        self.assertEqual(
+            inbound_decryptor.encrypt(inbound_cipher),
+            inbound_plain,
+        )
+
     def test_media_and_test_dc_routing(self):
         domains, path = _route_for_dc(2)
         self.assertEqual(domains, ("kws2.web.telegram.org",))
