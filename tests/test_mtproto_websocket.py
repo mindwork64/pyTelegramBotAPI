@@ -65,7 +65,7 @@ class TestWSSHandshake(unittest.TestCase):
         gateway_outbound_decryptor = AESModeCTR(
             header[8:40], header[40:56]
         )
-        gateway_outbound_decryptor.decrypt(b"\\x00" * 64)
+        gateway_outbound_decryptor.decrypt(b"\x00" * 64)
         self.assertEqual(
             gateway_outbound_decryptor.decrypt(outbound_cipher),
             outbound_plain,
