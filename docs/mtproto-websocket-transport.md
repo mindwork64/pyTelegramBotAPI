@@ -59,7 +59,6 @@ async def main():
     try:
         me = await client.get_me()
         print(me)
-        await client.send_message("me", "WSS transport is connected")
         await client.run_until_disconnected()
     finally:
         await client.disconnect()
